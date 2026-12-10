@@ -53,11 +53,11 @@ const SETS = [
   { id: "no-remix", title: "No Remix", by: "ZWO", kind: "Single", cover: "songs/no-remix.jpg", src: "songs/no-remix.mp3" },
   { id: "zwo-silvester", title: "Silvester Set", by: "ZWO", kind: "Set", event: "ZWO x FLOTT · 31.12.2026", cover: "sets/zwo-silvester.jpg", soon: 1 },
   { id: "lilli-gurung-silvester", title: "Guest Set", by: "Lilli Gurung", kind: "Set", event: "ZWO x FLOTT · 31.12.2026", cover: "sets/lilli-gurung-silvester.jpg", soon: 1 },
-  { id: "cote-dazur-set", title: "Cote d'Azur Set", by: "ZWO", kind: "Mix", cover: "sets/cote-dazur.jpg", sc: 1 },
-  { id: "groovy-paradise", title: "Groovy Paradise", by: "ZWO", kind: "Mix", cover: "sets/groovy-paradise.jpg", sc: 1 },
-  { id: "france-set-1-zwo", title: "France Set 1", by: "ZWO", kind: "Mix", cover: "sets/france-set-1.jpg", sc: 1 },
-  { id: "minimal-indie-tech-set", title: "Minimal Indie Tech Set", by: "ZWO", kind: "Mix", cover: "sets/minimal-indie-tech.jpg", sc: 1 },
-  { id: "summer-warm-up", title: "Summer Warm-up Set", by: "ZWO", kind: "Mix", cover: "sets/summer-warm-up.jpg", sc: 1 },
+  { id: "cote-dazur-set", title: "Cote d'Azur Set", by: "ZWO", kind: "Mix", cover: "sets/cote-dazur.jpg", sc: 1, soon: 1 },
+  { id: "groovy-paradise", title: "Groovy Paradise", by: "ZWO", kind: "Mix", cover: "sets/groovy-paradise.jpg", sc: 1, soon: 1 },
+  { id: "france-set-1-zwo", title: "France Set 1", by: "ZWO", kind: "Mix", cover: "sets/france-set-1.jpg", sc: 1, soon: 1 },
+  { id: "minimal-indie-tech-set", title: "Minimal Indie Tech Set", by: "ZWO", kind: "Mix", cover: "sets/minimal-indie-tech.jpg", sc: 1, soon: 1 },
+  { id: "summer-warm-up", title: "Summer Warm-up Set", by: "ZWO", kind: "Mix", cover: "sets/summer-warm-up.jpg", sc: 1, soon: 1 },
 ];
 const setLine = s => [s.by, s.kind, s.event].filter(Boolean).join(" · ");
 const bgm = $("bgm"), snd = $("snd");
@@ -239,7 +239,7 @@ window.addEventListener("hashchange", route);
 async function route() {
   const h = location.hash.replace(/^#/, "") || "/";
   const parts = h.split("/").filter(Boolean);
-  if (parts[0] === "tickets" || parts[0] === "t") { location.replace("#/"); return; }
+  if (parts[0] === "tickets" || parts[0] === "t" || (parts[0] === "shop" && !SHOP_OPEN)) { location.replace("#/"); return; }
   const nav = parts[0] === "zwo" ? "zwo" : parts[0] === "radio" ? "radio" : parts[0] === "shop" ? "shop" : (parts[0] === "tickets" || parts[0] === "t") ? "tickets" : parts[0] ? "" : "events";
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === nav));
   $("lb").classList.remove("show");
@@ -448,7 +448,7 @@ function pageZwo() {
 /* ================= ZWO Radio: Plattenkiste + Plattenspieler ================= */
 function pageRadio() {
   const whos = [...new Set(SETS.map(s => s.by))];
-  const cards = SETS.map((s, i) => `<button class="cv ${s.soon ? "soon" : ""}" data-set="${i}" data-by="${esc(s.by)}" aria-label="${esc(s.title)} – ${esc(s.by)}">${s.soon ? `<em class="cv-soon kid">${T("bald", "soon")}</em>` : ""}
+  const cards = SETS.map((s, i) => `<button class="cv ${s.soon ? "soon" : ""}" data-set="${i}" data-by="${esc(s.by)}" aria-label="${esc(s.title)} – ${esc(s.by)}">${s.soon ? `<em class="cv-soon kid">coming soon</em>` : ""}
       <span class="cv-face"><img src="${s.cover}" alt="" draggable="false"></span>
       <span class="cv-spine"><b>${esc(s.title)}</b><i>${esc(s.by)}</i></span><span class="cv-spine r"><b>${esc(s.title)}</b><i>${esc(s.by)}</i></span></button>`).join("");
   return `<section class="wrap radiopage">
@@ -510,7 +510,7 @@ function bindRadio() {
       c.classList.toggle("focus", ad < .5);
     });
   };
-  const cap = () => { const c = cards[Math.round(st.t)]; if (!c) return; const s = SETS[+c.dataset.set]; $("crateCap").innerHTML = `<b class="kid">${esc(s.title)}</b> <span>${esc(setLine(s))}${s.soon ? " · " + T("kommt bald", "coming soon") : ""}</span>`; };
+  const cap = () => { const c = cards[Math.round(st.t)]; if (!c) return; const s = SETS[+c.dataset.set]; $("crateCap").innerHTML = `<b class="kid">${esc(s.title)}</b> <span>${esc(setLine(s))}${s.soon ? " · coming soon" : ""}</span>`; };
   (function tick() { if (!crate.isConnected) return; st.f += (st.t - st.f) * .14; lay(); if (st.capT !== Math.round(st.t)) { st.capT = Math.round(st.t); cap(); } requestAnimationFrame(tick); })();
   $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("chips").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     const by = b.dataset.by; cards = all.filter(c => !by || c.dataset.by === by); all.forEach(c => c.hidden = !cards.includes(c));
@@ -522,7 +522,7 @@ function bindRadio() {
   const up = () => { if (!st.drag) return; st.drag = false; crate.classList.remove("dragging"); st.t = Math.round(st.t); };
   crate.addEventListener("pointerup", up); crate.addEventListener("pointercancel", up);
   all.forEach(c => c.addEventListener("click", e => { if (st.moved > 6) { e.preventDefault(); return; } const i = +c.dataset.set, s = SETS[i]; st.t = cards.indexOf(c);
-    if (s.soon) { toast(T(`${s.by}: ${s.title} kommt bald${s.event ? " (" + s.event + ")" : ""}`, `${s.by}: ${s.title} coming soon`)); return; }
+    if (s.soon) { toast(`${s.title} · coming soon`); SFX.down && SFX.down(); return; }
     if (i === CUR && isPlaying()) return; dropRecord(i, c); }));
   st.t = st.f = Math.max(0, cards.findIndex(c => +c.dataset.set === CUR));
   radioUI();
@@ -562,6 +562,8 @@ function dropRecord(i, card) {
    store: Link zu eurem Ticket-Tailor-Shop (Warenkorb oben rechts)
    bei jedem Produkt: tt = Link zum Produkt in Ticket Tailor
    bei jedem Event (data/events.json): "tt" = Link zur Ticket-Kasse */
+/* Shop: auf true stellen, sobald die ersten Produkte online sind */
+const SHOP_OPEN = false;
 const TT = { store: "https://www.tickettailor.com/events/zwoafters/store" };
 const PRODUCTS = [
   { id: "staff-tee", cut: "merch/cut/staff-tee.png", cat: "staff", big: ["ZWO", "STAFF", "SHOP"], note: "nur 8 Stück", note_en: "only 8 made", spec: "Longsleeve · weiß · 100 % Baumwolle", spec_en: "Longsleeve · white · 100% cotton", tt: TT.store, name: "ZWO STAFF T-Shirt", price: 35, img: "merch/staff-tee.jpg", sizes: null,
@@ -726,7 +728,12 @@ let tx = null; $("lb").addEventListener("touchstart", e => tx = e.touches[0].cli
 $("lb").addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) (dx < 0 ? $("lbN") : $("lbP")).click(); tx = null; });
 
 function updateBadge() { $("tBadge").hidden = true; }
-$("cartBtn").addEventListener("click", openBasket);
+$("cartBtn").addEventListener("click", e => { if (!SHOP_OPEN) { e.preventDefault(); return; } openBasket(); });
+if (!SHOP_OPEN) {
+  document.documentElement.classList.add("shop-closed");
+  document.querySelectorAll('a[href="#/shop"]').forEach(a => { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; a.addEventListener("click", e => e.preventDefault()); });
+  $("cartBtn").setAttribute("aria-disabled", "true"); $("cartBtn").tabIndex = -1;
+}
 function openBasket() {
   if (TT.store) { openTT(TT.store, T("Warenkorb", "Cart")); return; }
   sIn.innerHTML = `<div class="grab"></div><div class="sh-head"><h3 class="big">${T("Warenkorb", "Cart")}</h3><button class="sh-x" data-close aria-label="${T("Schließen", "Close")}">×</button></div>

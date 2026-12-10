@@ -696,3 +696,10 @@ body:has(#sheet.show) #buddy{display:none}
 .sp-buy::before{content:"☛ ";font-family:Inter,sans-serif}
 .sp-it.r .sp-info{text-align:right;align-items:flex-end}.sp-it.r .sp-buy{align-self:flex-end}
 @media(max-width:759px){.sp-menu.top{display:none}.sp-big{font-size:31vw}}
+
+/* Shop zu + Radio coming soon */
+.shop-closed a[href="#/shop"]{opacity:.28;pointer-events:none;cursor:default}
+.shop-closed #cartBtn{opacity:.28;pointer-events:none;cursor:default}
+.cv.soon img,.cv.soon .cv-art{filter:grayscale(1) brightness(1.05);opacity:.55}
+.cv.soon{cursor:default}
+.cv-soon{white-space:nowrap}
