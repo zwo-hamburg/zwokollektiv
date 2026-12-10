@@ -165,7 +165,7 @@ function radioUI() {
 
 /* ---------- Figur folgt Maus / Finger ---------- */
 (() => {
-  const b = $("buddy"); if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const b = $("buddy"); if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover) and (pointer: fine)").matches) { if (b) b.remove(); return; }
   let tx = -200, ty = -200, x = -200, y = -200, vx = 0, last = 0, hideT, run = false;
   const show = () => { b.classList.add("show"); clearTimeout(hideT); };
   const later = ms => { clearTimeout(hideT); hideT = setTimeout(() => b.classList.remove("show"), ms); };
