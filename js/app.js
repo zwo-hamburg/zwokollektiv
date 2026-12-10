@@ -2,7 +2,7 @@
    ZWO App 2.0 – öffentliche Seite
    Hauptseite = neutrales ZWO (schwarz/weiß). Jedes Event hat seinen eigenen Stil.
    ================================================================== */
-import * as S from "./store.js";
+import * as S from "./store.js?v=202612102009";
 
 const $ = id => document.getElementById(id);
 const view = $("view");
