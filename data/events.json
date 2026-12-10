@@ -1,0 +1,104 @@
+{
+  "_info": "Demo-Daten fuer App 2.0. Spaeter kommen Events und Tickets aus der Datenbank (Supabase).",
+  "events": [
+    {
+      "id": "2026-12-31",
+      "date": "2026-12-31",
+      "title": "AFTERS",
+      "subtitle": "Silvester",
+      "city": "Hamburg",
+      "venue": "Otto-Ernst-Str. 32",
+      "maps": "https://maps.google.com/?q=Otto-Ernst-Stra%C3%9Fe+32,+22605+Hamburg",
+      "doors": "23:59",
+      "end": "6:00",
+      "age": 18,
+      "capacity": 300,
+      "rules": [
+        "Einlass ab 23:59",
+        "18+ · Ausweis mitbringen",
+        "Ein Ticket pro Person",
+        "Name auf dem Ticket",
+        "QR-Code am Einlass"
+      ],
+      "quote": "and through it all we will dance",
+      "lineup": [
+        {
+          "name": "ZWO",
+          "role": "Hugo & Kurt",
+          "time": ""
+        },
+        {
+          "name": "Lilli Gurung",
+          "role": "Guest DJ",
+          "time": "1:00 – 2:30",
+          "image": "img/lilli.png",
+          "genres": "Disco · House · Tech House"
+        }
+      ],
+      "tickets": [
+        {
+          "id": "eb1",
+          "name": "Early Bird",
+          "note": "Einlass bis 1:00 Uhr",
+          "price": 10,
+          "status": "sold_out",
+          "name_en": "Early Bird",
+          "note_en": "Entry until 1:00"
+        },
+        {
+          "id": "n1",
+          "name": "Normales Ticket",
+          "note": "Einlass jederzeit",
+          "price": 15,
+          "status": "sold_out",
+          "name_en": "Regular ticket",
+          "note_en": "Entry any time"
+        },
+        {
+          "id": "eb2",
+          "name": "Early Bird Phase 2",
+          "note": "Einlass bis 1:00 Uhr",
+          "price": 14,
+          "status": "sold_out",
+          "name_en": "Early Bird Phase 2",
+          "note_en": "Entry until 1:00"
+        },
+        {
+          "id": "n2",
+          "name": "Normales Phase 2",
+          "note": "Einlass jederzeit",
+          "price": 18,
+          "status": "sold_out",
+          "name_en": "Normales Phase 2",
+          "note_en": "Entry any time"
+        },
+        {
+          "id": "p3",
+          "name": "Phase 3",
+          "note": "Einlass jederzeit · Demo-Preis",
+          "price": 20,
+          "status": "on_sale",
+          "left": 25,
+          "name_en": "Phase 3"
+        }
+      ],
+      "fee": 1.25,
+      "maxPerOrder": 6,
+      "photos": [],
+      "style": "riso-green",
+      "cover": "img/cover-2026-12-31.jpg",
+      "archived": true,
+      "name": "ZWO x FLOTT",
+      "subtitle_en": "New Year's Eve",
+      "rules_en": [
+        "Doors from 23:59",
+        "18+ · bring ID",
+        "One ticket per person",
+        "Name on the ticket",
+        "QR code at the door"
+      ],
+      "cd": "cds/2026-12-31.png",
+      "tt": ""
+    }
+  ]
+}
