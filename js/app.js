@@ -2,7 +2,7 @@
    ZWO App 2.0 – öffentliche Seite
    Hauptseite = neutrales ZWO (schwarz/weiß). Jedes Event hat seinen eigenen Stil.
    ================================================================== */
-import * as S from "./store.js?v=202612102110";
+import * as S from "./store.js?v=202612111259";
 
 const $ = id => document.getElementById(id);
 const view = $("view");
@@ -199,6 +199,21 @@ setTint(document.documentElement.dataset.tint || "black");
 $("langBtn").addEventListener("click", () => setLang(LANG === "en" ? "de" : "en"));
 applyLang();
 
+/* ---------- Bunt / Schwarz-Weiß ---------- */
+const PAL = ["#7b3a93", "#c0282c", "#ee86b4", "#2f8a4a", "#f2b63c", "#e0702e"];
+function paintBunt() {
+  const on = document.documentElement.classList.contains("bunt");
+  document.documentElement.dataset.page = (location.hash.split("/")[1] || "home");
+}
+function setBunt(on, save) {
+  document.documentElement.classList.toggle("bunt", on);
+  const b = $("colorBtn"); if (b) { b.setAttribute("aria-label", on ? "Schwarz-Weiß einschalten" : "Bunt einschalten"); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  if (save) { try { localStorage.setItem("zwo-color", on ? "bunt" : "sw"); } catch (e) {} }
+  paintBunt(); if (typeof mountColor3D === "function") mountColor3D();
+}
+(() => { let s = null; try { s = localStorage.getItem("zwo-color"); } catch (e) {} setBunt(s === "bunt", false);
+  const b = $("colorBtn"); if (b) b.addEventListener("click", () => setBunt(!document.documentElement.classList.contains("bunt"), true)); })();
+
 /* ---------- Text genau auf Breite ziehen ---------- */
 function fit() {
   document.querySelectorAll("[data-fit]").forEach(el => {
@@ -263,27 +278,40 @@ async function route() {
 
 /* ================= Hauptseite (schwarz/weiß) ================= */
 function bwLogo() {
-  return `<div class="bwlogo" role="img" aria-label="ZWO"><canvas class="zlogo" id="zlogo" width="1080" height="672"></canvas>
+  return `<div class="bwlogo" role="img" aria-label="ZWO"><canvas class="zlogo" id="zlogo" width="1080" height="672"></canvas><img class="zlogo-color" src="logo-color.png" alt="" draggable="false">
     <video id="zlogoV" src="zwo-3d-16s.mp4" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></div>`;
 }
 /* Logo-Video wird per WebGL durchsichtig gezeichnet: Weiß = unsichtbar, Schwarz = Schriftfarbe. Kein weißes Viereck möglich. */
+let stopColorLogo = null;
+function mountColor3D() {
+  const box = document.querySelector(".bwlogo"); if (!box) return;
+  const on = document.documentElement.classList.contains("bunt");
+  const has = box.querySelector(".zlogo3c");
+  if (on && !has && !box.dataset.c3) {
+    box.dataset.c3 = "1";
+    import("./logo3d-color.js").then(m => m.mountColorLogo(box)).then(stop => { stopColorLogo = stop; box.classList.add("c3d"); })
+      .catch(() => { box.dataset.c3 = ""; });
+  }
+}
 function mountLogo() {
   const cv = $("zlogo"), v = $("zlogoV"); if (!cv) return;
+  mountColor3D();
   const gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) { cv.replaceWith(Object.assign(document.createElement("img"), { src: "zwo-3d.jpg", className: "zlogo zlogo-img", alt: "" })); return; }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec3 k;void main(){vec3 c=texture2D(t,u).rgb;float a=clamp((1.-dot(c,vec3(.299,.587,.114))-.05)/.95,0.,1.);float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y));a*=smoothstep(.004,.012,e);gl_FragColor=vec4(k*a,a);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec3 k;uniform float bunt;vec3 pal(float x){vec3 a=vec3(.48,.23,.58),b=vec3(.75,.16,.17),c=vec3(.93,.53,.71),d=vec3(.18,.54,.29),e=vec3(.95,.71,.24),f=vec3(.88,.44,.18);if(x<.22)return mix(a,b,smoothstep(.06,.22,x));if(x<.42)return mix(b,c,smoothstep(.30,.42,x));if(x<.58)return mix(c,d,smoothstep(.44,.58,x));if(x<.74)return mix(d,e,smoothstep(.62,.74,x));return mix(e,f,smoothstep(.78,.95,x));}void main(){vec3 c=texture2D(t,u).rgb;float l=dot(c,vec3(.299,.587,.114));float a=clamp((1.-l-.05)/.95,0.,1.);float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y));a*=smoothstep(.004,.012,e);vec3 col=mix(k,pal(u.x)*(1.08-.25*u.y),bunt);gl_FragColor=vec4(col*a,a);}"));
   gl.linkProgram(pr); gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
   const kLoc = gl.getUniformLocation(pr, "k");
+  const bLoc = gl.getUniformLocation(pr, "bunt");
   let ink = [0, 0, 0], n = 0;
   const readInk = () => { const m = getComputedStyle(document.body).color.match(/\d+/g); if (m) ink = m.slice(0, 3).map(x => x / 255); };
-  const draw = src => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); gl.uniform3fv(kLoc, ink); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const draw = src => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); gl.uniform3fv(kLoc, ink); gl.uniform1f(bLoc, document.documentElement.classList.contains("bunt") ? 1 : 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   readInk();
   const poster = new Image(); poster.onload = () => { if (v.readyState < 2) draw(poster); }; poster.src = "zwo-3d.jpg";
   function tick() {
@@ -683,6 +711,7 @@ function photoGrid(ev) {
 /* ================= Kaufen ================= */
 function hideBuy() { $("buybar").classList.remove("show"); }
 async function bind(parts) {
+  setTimeout(paintBunt, 0);
   const f = $("nlForm");
   if (f) f.addEventListener("submit", async e => { e.preventDefault(); const m = $("nlMail").value.trim(); await S.subscribe(m); f.innerHTML = `<p style="font-weight:700">${T("Fast geschafft! Bestätige noch die Mail an", "Almost done! Confirm the mail sent to")} ${esc(m)}. <span style="opacity:.6">(${T("Demo: sofort eingetragen", "demo: signed up right away")})</span></p>`; SFX.yay(); });
   if (parts[0] === "radio") bindRadio();
